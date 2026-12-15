@@ -31,7 +31,7 @@ const app=http.createServer(async(req,res)=>{
  if(req.url!=='/load'&&rev!==version())throw Error('資料已變更，請備份編輯內容再重整')
  if(req.url==='/save'){
  const ids=new Set()
- if(!Array.isArray(rows)||!rows.every(r=>Array.isArray(r)&&r.length===4&&Number.isSafeInteger(r[0])&&r[0]>0&&!ids.has(r[0])&&ids.add(r[0])&&r.slice(1).every(v=>typeof v==='string'&&v.trim())&&!['全部','★ 我的收藏'].includes(r[1].trim())))throw Error('請檢查欄位及分類名稱')
+ if(!Array.isArray(rows)||!rows.every(r=>Array.isArray(r)&&(r.length===4||(r.length===5&&typeof r[4]==='string'))&&Number.isSafeInteger(r[0])&&r[0]>0&&!ids.has(r[0])&&ids.add(r[0])&&r.slice(1,4).every(v=>typeof v==='string'&&v.trim())&&!['全部','★ 我的收藏'].includes(r[1].trim())))throw Error('請檢查欄位及分類名稱')
  fs.writeFileSync(file+'.tmp','const prompts='+JSON.stringify(rows,null,2)+';\n')
  fs.renameSync(file+'.tmp',file)
  }else if(req.url==='/publish')publish()

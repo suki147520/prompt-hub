@@ -1,6 +1,6 @@
 'use strict'
 ;(()=>{
-const $=s=>document.querySelector(s),fields=['#category','#title','#body'].map($),msg=$('#msg')
+const $=s=>document.querySelector(s),fields=['#category','#title','#body','#question'].map($),msg=$('#msg')
 let rows=[],rev,id,dirty=false
 function render(){
  const list=$('#list');list.replaceChildren()
@@ -29,7 +29,7 @@ async function api(route,body){
 }
 function valid(data){
  const ids=new Set()
- return Array.isArray(data)&&data.every(r=>Array.isArray(r)&&r.length===4&&Number.isSafeInteger(r[0])&&r[0]>0&&!ids.has(r[0])&&ids.add(r[0])&&r.slice(1).every(x=>typeof x==='string'&&x.trim())&&!['全部','★ 我的收藏'].includes(r[1].trim()))
+ return Array.isArray(data)&&data.every(r=>Array.isArray(r)&&(r.length===4||(r.length===5&&typeof r[4]==='string'))&&Number.isSafeInteger(r[0])&&r[0]>0&&!ids.has(r[0])&&ids.add(r[0])&&r.slice(1,4).every(x=>typeof x==='string'&&x.trim())&&!['全部','★ 我的收藏'].includes(r[1].trim()))
 }
 $('#login').onsubmit=async e=>{
  e.preventDefault()
