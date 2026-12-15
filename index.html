@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>拾句｜AI 提示詞庫</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#071d23;color:#fff5e3;font:16px/1.65 "Microsoft JhengHei",sans-serif;--pad:max(4vw,(100vw - 1500px)/2)}header{background:radial-gradient(ellipse at 79% 65%,#38413b,transparent 37%),linear-gradient(110deg,#061c22,#0c363b)}aside,section,nav,main{padding-inline:var(--pad)}aside,section,footer,.top{display:flex;align-items:center;justify-content:space-between;gap:12px}aside{height:62px;border-bottom:1px solid #ffffff22}aside b{font-size:19px}i{display:inline-grid;place-items:center;background:#fa935f;color:#102a30;width:35px;height:35px;border-radius:50%;font:bold 17px Georgia;margin-right:10px}small,summary{color:#b6cfcd}section{padding-block:46px;align-items:end}strong{letter-spacing:3px;font-size:14px;color:#ff9462}h1,h2{font-family:Georgia,"Noto Serif TC","PMingLiU",serif}h1{font-size:clamp(32px,3.65vw,64px);line-height:1.25;margin:12px 0}label{width:39%;color:#c6d6d3}input,button{font:inherit;border:0}input{display:block;margin-top:10px;width:100%;padding:16px 21px;border-radius:15px;background:#fff9ed;color:#173943;font-size:17px}button{cursor:pointer;color:inherit;background:none;font-weight:bold;transition:.16s}button:hover{filter:brightness(1.12);transform:translateY(-1px)}nav{display:flex;gap:10px;overflow:auto;background:#05181d;padding-block:16px;border-block:1px solid #284449;scrollbar-width:thin}nav button{white-space:nowrap;background:#10343b;color:#c7dad9;border:1px solid #24535a;padding:9px 16px;border-radius:30px}nav button:first-child{color:#ffd273;border-color:#876735}nav button[aria-pressed=true]{background:#f49362;color:#09272c}em{font: bold 13px Arial;background:#ffffff22;padding:4px 7px;border-radius:20px;margin-left:7px}main{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;padding-block:32px;background:radial-gradient(#e8be7914 1px,transparent 1px) 0 0/32px 32px}article,dialog{background:linear-gradient(135deg,#fffaf1,#faf3e2);color:#17363e;border-radius:18px;padding:24px;border:0}article{min-width:0;display:flex;flex-direction:column}span{background:#ffeddd;border:1px solid #ffcba9;color:#69432f;border-radius:24px;font-size:14px;padding:5px 13px;font-weight:bold}.star{color:#607884;font-size:29px;line-height:1.3}.star[aria-pressed=true]{color:#c77200}h2{margin:22px 0 12px;font-size:24px}p{color:#516970;margin:8px 0 28px;line-height:1.9;white-space:pre-wrap}article p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}footer{margin-top:auto;border-top:1px solid #e6d9bf;padding-top:18px}footer button{flex:1;border:1px solid #d9c5a6;border-radius:12px;padding:12px 0}.copy{background:#ce552f;color:white;border-color:transparent}dialog{width:min(580px,94vw)}dialog::backdrop{background:#001419bb}dialog p{user-select:all}output{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#10383f;color:white;border-radius:12px;box-shadow:0 3px 16px #0003}output:not(:empty){padding:12px 24px}
+@media(max-width:1050px){main{grid-template-columns:repeat(2,1fr)}}@media(max-width:760px){section{display:block;padding-block:24px}label{display:block;width:100%;margin-top:18px;font-size:14px}main{grid-template-columns:1fr;padding-block:18px}article{padding:19px}aside small{font-size:12px}}
+</style>
+<header><aside><b><i>AI</i>拾句</b><small>我的提示詞收藏庫</small></aside>
+<section><div><strong>PROMPT LIBRARY</strong><h1>AI 提示詞分享與應用</h1><div id="stats"></div></div>
+<label>今天想讓 AI 幫你完成什麼？<input type="search" placeholder="搜尋提示詞名稱、分類或內容…" id="query"></label></section></header>
+<nav aria-label="分類"></nav><main></main>
+<dialog><span></span><h2></h2><p></p><footer><button id="closeBtn">關閉</button><button class="copy">複製提示詞</button></footer><output></output></dialog><output></output>
+<script>
+// 每列依序填入唯一編號、分類、標題、提示詞。新增時請使用新的編號。
+const prompts=[
+[1,"⚙️ 工具與效率","提問優化指令","請擔任提示詞編輯，閱讀【原始問題】。先找出目標、已知條件與需要補充的資訊，最多問我三個關鍵問題。等我回答後，寫出一段可直接使用的提示詞，並列出判斷回答品質的標準。"],
+[2,"⚙️ 工具與效率","AI 回答自我檢查","請逐項核對【原始需求】與【AI 回答】，列出遺漏、前後矛盾與需要查證的說法。每項都引用相關原文，說明修改理由，最後提供完整修訂版。無法確認的資訊請保留疑問。"],
+[3,"⚙️ 工具與效率","每日任務排序","我今天有【可用時間】，待辦事項是【任務清單】。請依期限、影響程度與前置條件排出優先順序，安排專注時段並預留兩成緩衝。若時間不足，指出可以延後的項目與代價。"],
+[4,"🧠 決策與策略","方案比較表","我要在【方案】之間做選擇，最重視【目標】。請列出四個評估指標與建議權重，等我確認後再評分。標出資料不足之處，說明哪些條件改變會影響結論。"],
+[5,"📋 企劃與提案","一頁式企劃","請根據【構想】為【決策者】寫一頁企劃。開頭用一句話提出希望對方核准的事項，再列出問題、受眾、執行步驟、預算與驗收方式，未知數字請標示待估。"],
+[6,"📁 專案與報告","會議紀錄轉行動清單","請整理【會議逐字稿】，分成已決議、待確認和後續任務。以表格列出每項任務的負責人、期限與完成條件。沒有提及的欄位請寫待確認，並附上下次會議要追蹤的問題。"],
+[7,"🔬 研究與資料","交叉比對研究結論","請比較【資料甲】與【資料乙】的研究對象、時間範圍與方法。列出一致和互相衝突的結論，附上原文依據，並指出尚需哪些資料才能釐清差異。"],
+[8,"📈 產業與市場","顧客訪談設計","我想了解【目標族群】在【情境】中遇到的困難。請設計一份 20 分鐘訪談大綱，從最近一次實際經驗開始，追問替代方案與花費，避免暗示預期答案。"],
+[9,"✍️ 寫作與溝通","改寫工作郵件","請將【草稿】改寫為寄給【收件人】的繁體中文郵件。第一段說明目的和希望對方回覆的事項，保留原有日期與數字。提供兩個主旨，以及正式、親切各一版。"],
+];
+const $=s=>document.querySelector(s),modal=$('dialog'),q=$('input'),cats=[...new Set(prompts.map(a=>a[1]))];
+let saved=new Set(),active='全部',timer;
+try{saved=new Set(JSON.parse(localStorage.getItem('shiju.v1')||'[]'))}catch{}
+function notice(msg){const o=$(modal.open?'dialog output':'body>output');clearTimeout(timer);document.querySelectorAll('output').forEach(x=>x.textContent='');o.textContent=msg;timer=setTimeout(()=>o.textContent='',2400)}
+function show(a){['span','h2','p'].forEach((s,i)=>modal.querySelector(s).textContent=a[i+1]);modal.querySelector('.copy').onclick=()=>copy(a);modal.showModal()}
+async function copy(a){try{await navigator.clipboard.writeText(a[3]);notice('已複製提示詞')}catch{show(a);const r=document.createRange();r.selectNodeContents($('dialog p'));getSelection().removeAllRanges();getSelection().addRange(r);notice('請手動複製選取的文字')}}
+function render(){
+const list=prompts.filter(a=>a.slice(1).join(' ').toLowerCase().includes(q.value.trim().toLowerCase()));
+const filter=c=>list.filter(a=>c==='全部'||(c==='★ 我的收藏'?saved.has(a[0]):a[1]===c));
+const nav=$('nav'),grid=$('main'),pos=nav.scrollLeft;nav.replaceChildren();grid.replaceChildren();
+for(const c of ['★ 我的收藏','全部',...cats]){
+const b=document.createElement('button');b.textContent=c;const n=document.createElement('em');n.textContent=filter(c).length;b.append(n);b.setAttribute('aria-pressed',active===c);b.onclick=()=>{active=c;render()};nav.append(b)}
+nav.scrollLeft=pos;
+const rows=filter(active);
+$('#stats').textContent=prompts.length+' 組提示詞 ・ '+cats.length+' 個分類 ・ 顯示 '+rows.length+' 組';
+if(!rows.length)grid.textContent=q.value.trim()?'找不到提示詞，試試其他關鍵字。':'點選卡片右上角的 ☆ 即可收藏。';
+for(const a of rows){
+const card=document.createElement('article');card.innerHTML='<div class="top"><span></span><button class="star"></button></div><h2></h2><p></p><footer><button>查看全文</button><button class="copy">複製提示詞</button></footer>';
+const el=s=>card.querySelector(s);['span','h2','p'].forEach((s,i)=>el(s).textContent=a[i+1]);
+const star=el('.star'),yes=saved.has(a[0]);star.textContent=yes?'★':'☆';star.setAttribute('aria-label','收藏 '+a[2]);star.setAttribute('aria-pressed',yes);
+star.onclick=()=>{yes?saved.delete(a[0]):saved.add(a[0]);try{localStorage.setItem('shiju.v1',JSON.stringify([...saved]))}catch{notice('本次收藏僅在此頁有效')}render()};
+el('footer button').onclick=()=>show(a);el('.copy').onclick=()=>copy(a);grid.append(card)
+}}
+$('#closeBtn').onclick=()=>modal.close();q.oninput=render;render();
+</script></html>
