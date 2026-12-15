@@ -1,0 +1,23 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src https://api.github.com; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><title>拾句｜提示詞管理</title>
+<style>
+*{box-sizing:border-box}body{background:#08272c;color:#fff6e5;font:16px/1.6 "Microsoft JhengHei",sans-serif;margin:4vw auto;padding:0 4vw;max-width:1300px}header,footer{display:flex;align-items:center;gap:14px;flex-wrap:wrap}h1{margin:0 auto 0 0;font: bold 32px Georgia,serif}a{color:#fbd8ac}button,input,textarea{font:inherit;border-radius:10px;padding:11px 15px;border:1px solid #bbcac4}button{cursor:pointer;background:#164449;color:white;border:none;font-weight:bold}button:hover{filter:brightness(1.2)}button:disabled{opacity:.5;cursor:default}#publish,#add{background:#ff9967;color:#122f36}main{display:grid;grid-template-columns:34% 1fr;gap:22px}aside,form{padding:24px;border-radius:18px;background:#10383d}form{background:#fff8ec;color:#15363b}input,textarea{display:block;width:100%;margin:6px 0 17px;color:inherit;background:white}#search{color:#15363b}textarea{resize:vertical;min-height:240px}#list{max-height:56vh;overflow:auto}#list button{display:block;text-align:left;width:100%;margin:6px 0;overflow-wrap:anywhere}small{display:block;font-weight:400;color:#aacac9}#list .on{box-shadow:inset 4px 0 #ff9967;background:#23585c}#remove{color:#a33;background:transparent;margin-left:auto}h2{margin:0 0 15px}#msg{color:#ffce99}label{font-weight:bold}@media(max-width:750px){main{grid-template-columns:1fr}#list{max-height:200px}}
+
+[hidden]{display:none!important}#login{max-width:550px;margin:6vh auto;padding:clamp(22px,4vw,46px)}#login a{color:#15595b;text-decoration-thickness:2px}#login button{width:100%;background:#af4321}#login small{color:#536562;margin-top:16px}#msg{text-align:center}#list button{white-space:normal}#body{min-height:32vh}#editor{overflow-wrap:anywhere}#login li{margin-bottom:8px}#error{color:#a23415}
+</style>
+<header><h1>拾句 · 提示詞管理</h1><a href="../" target="_blank" rel="noopener">公開網站 ↗</a><button hidden id="logout">登出</button></header>
+<form id="login" autocomplete="off">
+<h2>使用 GitHub 權杖登入</h2>
+僅限 <b>@suki147520</b> 管理 prompt-hub。
+<ol><li><a href="https://github.com/settings/personal-access-tokens/new?name=Prompt%20Hub&amp;target_name=suki147520&amp;contents=write" target="_blank" rel="noopener">建立細粒度權杖 ↗</a>，設定到期日。</li>
+<li>選擇 Only select repositories，僅勾選 <b>prompt-hub</b>。</li>
+<li>確認 Contents 為 Read and write，保留必要的 Metadata 讀取權限，按 Generate token。</li></ol>
+<label>GitHub 權杖<input type="password" id="token" autocomplete="off" required placeholder="github_pat_…"></label>
+<p id="error" role="alert"></p><button>登入管理後台</button>
+<small>請勿輸入帳號密碼。權杖只傳給 GitHub API，重新整理或登出即清除。請勿將權杖貼到聊天或提示詞中。</small></form>
+<p id="msg" role="status"></p>
+<main hidden><aside><header><b id="count"></b><button id="add">＋ 新增</button></header><input type="search" id="search" placeholder="搜尋標題、分類或內文"><div id="list"></div></aside>
+<form id="editor"><h2>編輯提示詞</h2><label>分類<input id="category" list="cats" placeholder="選擇或輸入新分類" required></label><datalist id="cats"></datalist>
+<label>標題<input id="title" required></label><label>提示詞內容<textarea id="body" required></textarea></label>
+<footer><button>儲存並公開發布</button><button type="button" id="remove">刪除</button></footer></form></main>
+<script src="./manage.js"></script></html>
