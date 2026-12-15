@@ -1,0 +1,5 @@
+exclude:
+  - admin.cjs
+  - admin.cmd
+  - admin.html
+  - README.md
