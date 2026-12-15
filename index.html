@@ -15,7 +15,7 @@
 <dialog><span></span><h2></h2><div class="questions" hidden></div><p></p><footer><button id="closeBtn">關閉</button><button class="copy">複製提示詞</button></footer><output></output></dialog><output></output>
 <script src="prompts.js"></script>
 <script>
-const $=s=>document.querySelector(s),modal=$('dialog'),q=$('input'),cats=[...new Set(prompts.map(a=>a[1]))];
+const $=s=>document.querySelector(s),modal=$('dialog'),q=$('input'),cats=typeof promptCategories!=="undefined"?promptCategories:[...new Set(prompts.map(a=>a[1]))];
 let saved=new Set(),active='全部',timer;
 try{saved=new Set(JSON.parse(localStorage.getItem('shiju.v1')||'[]'))}catch{}
 function notice(msg){const o=$(modal.open?'dialog output':'body>output');clearTimeout(timer);document.querySelectorAll('output').forEach(x=>x.textContent='');o.textContent=msg;timer=setTimeout(()=>o.textContent='',2400)}
@@ -35,7 +35,7 @@ const b=document.createElement('button');b.textContent=c;const n=document.create
 nav.scrollLeft=pos;
 const rows=filter(active);
 $('#stats').textContent=prompts.length+' 組提示詞 ・ '+cats.length+' 個分類 ・ 顯示 '+rows.length+' 組';
-if(!rows.length)grid.textContent=q.value.trim()?'找不到提示詞，試試其他關鍵字。':'點選卡片右上角的 ☆ 即可收藏。';
+if(!rows.length)grid.textContent=q.value.trim()?'找不到提示詞，試試其他關鍵字。':active==='★ 我的收藏'?'點選卡片右上角的 ☆ 即可收藏。':'這個分類尚無提示詞。';
 for(const a of rows){
 const card=document.createElement('article');card.innerHTML='<div class="top"><span></span><button class="star"></button></div><h2></h2><div class="questions" hidden></div><p></p><footer><button>查看全文</button><button class="copy">複製提示詞</button></footer>';
 const el=s=>card.querySelector(s);['span','h2','p'].forEach((s,i)=>el(s).textContent=a[i+1]);

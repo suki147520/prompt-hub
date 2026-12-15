@@ -3,22 +3,41 @@
 <style>
 *{box-sizing:border-box}body{background:#08272c;color:#fff6e5;font:16px/1.6 "Microsoft JhengHei",sans-serif;margin:4vw auto;padding:0 4vw;max-width:1300px}header,footer{display:flex;align-items:center;gap:14px;flex-wrap:wrap}h1{margin:0 auto 0 0;font: bold 32px Georgia,serif}a{color:#fbd8ac}button,input,textarea{font:inherit;border-radius:10px;padding:11px 15px;border:1px solid #bbcac4}button{cursor:pointer;background:#164449;color:white;border:none;font-weight:bold}button:hover{filter:brightness(1.2)}button:disabled{opacity:.5;cursor:default}#publish,#add{background:#ff9967;color:#122f36}main{display:grid;grid-template-columns:34% 1fr;gap:22px}aside,form{padding:24px;border-radius:18px;background:#10383d}form{background:#fff8ec;color:#15363b}input,textarea{display:block;width:100%;margin:6px 0 17px;color:inherit;background:white}#search{color:#15363b}textarea{resize:vertical;min-height:240px}#list{max-height:56vh;overflow:auto}#list button{display:block;text-align:left;width:100%;margin:6px 0;overflow-wrap:anywhere}small{display:block;font-weight:400;color:#aacac9}#list .on{box-shadow:inset 4px 0 #ff9967;background:#23585c}#remove{color:#a33;background:transparent;margin-left:auto}h2{margin:0 0 15px}#msg{color:#ffce99}label{font-weight:bold}@media(max-width:750px){main{grid-template-columns:1fr}#list{max-height:200px}}
 #question{min-height:100px;line-height:1.6}
+
+#openGroups{width:100%;margin:16px 0 8px;background:#fce5c8;color:#17383b}
+#groups{width:min(610px,94vw);background:#fff8ec;color:#17383b;border:0;border-radius:18px;padding:26px;overflow-wrap:anywhere}
+#groups::backdrop{background:#001a20bb}#groups b{font-size:24px}
+#groupList{display:flex;gap:8px;flex-wrap:wrap;max-height:30vh;overflow:auto}
+#groupList button{background:#dce9e7;color:#174447;overflow-wrap:anywhere}
+#groupList [aria-pressed=true],#groupAction{background:#164449;color:white}
+#groups hr{border:0;border-top:1px solid #d5c9b6;margin:20px 0}
+#groups select{display:block;width:100%;font:inherit;padding:10px;margin:8px 0}
+#transfer{margin-top:24px}#deleteGroup{background:#972e21;margin-top:14px}
 </style>
 <header><h1>精鍊 提示詞管理</h1><a href="/index.html" target="_blank">預覽本機首頁 ↗</a><a href="https://suki147520.github.io/prompt-hub/" target="_blank">公開網站 ↗</a><button id="publish" disabled>發布到 GitHub</button></header>
 <p id="msg" role="status">讀取中…</p>
-<main hidden><aside><header><b id="count"></b><button id="add">＋ 新增</button></header><input type="search" id="search" placeholder="搜尋標題、分類、問題或內文"><div id="list"></div></aside>
+<dialog id="groups" aria-label="分類管理">
+<header><b>分類管理</b><button id="closeGroups">關閉</button></header>
+<p>選取分類可改名或刪除，數字代表提示詞數量。</p>
+<div id="groupList"></div>
+<hr><button id="newGroup">＋ 新建分類</button>
+<p id="groupInfo"></p><label>分類名稱<input id="groupName" placeholder="例如：📚 學習筆記"></label>
+<footer><button id="groupAction">新增分類</button></footer>
+<div id="transfer"><label>刪除時將提示詞移至<select id="moveTo"></select></label></div>
+<button id="deleteGroup">刪除分類</button></dialog><main><aside><header><b id="count"></b><button id="add">＋ 新增</button></header><button id="openGroups">分類管理</button><input type="search" id="search" placeholder="搜尋標題、分類、問題或內文"><div id="list"></div></aside>
 <form><h2>編輯提示詞</h2><label>分類<input id="category" list="cats" placeholder="選擇或輸入新分類" required></label><datalist id="cats"></datalist>
 <label>標題<input id="title" required></label><label>問題<textarea id="question" rows="3" placeholder="每行輸入一個問題（選填，發布後公開顯示）"></textarea></label>
 <label>提示詞內容<textarea id="body" required></textarea></label>
 <footer><button>儲存到本機</button><button type="button" id="remove">刪除</button></footer></form></main>
 <p>儲存後可預覽。發布會公開所有已儲存的提示詞，請勿填入機密資料。</p>
+<script src="/admin/categories.js"></script>
 <script>
 const $=s=>document.querySelector(s),fields=['#category','#title','#body','#question'].map($),msg=$('#msg')
-let rows=[],rev,id,dirty=false
+let names=[],rows=[],rev,id,dirty=false
 function render(){
  const list=$('#list');list.replaceChildren()
  $('#count').textContent=rows.length+' 組提示詞'
- $('#cats').replaceChildren(...Array.from(new Set(rows.map(r=>r[1])),x=>new Option(x,x)))
+ $('#cats').replaceChildren(...Array.from(names,x=>new Option(x,x)))
  for(const r of rows.filter(r=>r.slice(1).join(' ').toLowerCase().includes($('#search').value.trim().toLowerCase()))){
  const b=document.createElement('button'),s=document.createElement('small')
  b.textContent=r[2];s.textContent=r[1];b.append(s);b.className=id===r[0]?'on':'';b.onclick=()=>select(r);list.append(b)}
@@ -27,18 +46,19 @@ function render(){
 function select(r){
  if(dirty&&!confirm('放棄尚未儲存的修改？'))return
  dirty=false;id=r?.[0];fields.forEach((x,i)=>x.value=r?.[i+1]||'')
- $('h2').textContent=id?'編輯提示詞':'新增提示詞';$('#remove').hidden=!id;render()
+ $('main h2').textContent=id?'編輯提示詞':'新增提示詞';$('#remove').hidden=!id;render()
 }
-async function run(action,data,next){
+async function run(action,data,next,categories=names){
  $('main').inert=true;$('#publish').disabled=true;msg.textContent=action==='publish'?'正在推送，請稍候…':'讀取中…'
  try{
- const res=await fetch('/'+action,{method:'POST',headers:{'X-Key':'__KEY__'},body:JSON.stringify({rows:data,rev})})
+ const res=await fetch('/'+action,{method:'POST',headers:{'X-Key':'__KEY__'},body:JSON.stringify({rows:data,rev,categories})})
  if(!res.ok)throw Error(await res.text())
- const state=await res.json();rows=state.rows;rev=state.rev;dirty=false;select(rows.find(r=>r[0]===next)||rows[0])
+ const state=await res.json();rows=state.rows;names=state.categories;rev=state.rev;dirty=false;select(rows.find(r=>r[0]===next)||rows[0])
  msg.textContent=action==='publish'?'已推送。GitHub Pages 更新需要一點時間。':state.pending?'本機有待發布的變更，請先預覽。':'本機沒有待發布的變更。'
  }catch(e){msg.textContent='操作未完成：'+e.message}
  finally{$('main').inert=!rev;$('#publish').disabled=!rev}
 }
+CategoryStore.mount(()=>({rows,names,dirty,online:false}),(data,groups)=>run('save',data,id,groups))
 $('#search').oninput=render;$('#add').onclick=()=>select()
 $('form').oninput=()=>dirty=true
 $('form').onsubmit=e=>{e.preventDefault();const r=[id||Date.now(),...fields.map(x=>x.value.trim())];$('#search').value='';run('save',id?rows.map(x=>x[0]===id?r:x):[r,...rows],r[0])}

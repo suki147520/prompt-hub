@@ -1,11 +1,11 @@
 'use strict'
 ;(()=>{
 const $=s=>document.querySelector(s),fields=['#category','#title','#body','#question'].map($),msg=$('#msg')
-let rows=[],rev,id,dirty=false
+let names=[],rows=[],rev,id,dirty=false
 function render(){
  const list=$('#list');list.replaceChildren()
  $('#count').textContent=rows.length+' 組提示詞'
- $('#cats').replaceChildren(...Array.from(new Set(rows.map(r=>r[1])),x=>new Option(x,x)))
+ $('#cats').replaceChildren(...Array.from(names,x=>new Option(x,x)))
  for(const r of rows.filter(r=>r.slice(1).join(' ').toLowerCase().includes($('#search').value.trim().toLowerCase()))){
  const b=document.createElement('button'),s=document.createElement('small')
  b.textContent=r[2];s.textContent=r[1];b.append(s);b.className=id===r[0]?'on':'';b.onclick=()=>select(r);list.append(b)}
@@ -14,7 +14,7 @@ function render(){
 function select(r){
  if(dirty&&!confirm('放棄尚未儲存的修改？'))return
  dirty=false;id=r?.[0];fields.forEach((x,i)=>x.value=r?.[i+1]||'')
- $('h2').textContent=id?'編輯提示詞':'新增提示詞';$('#remove').hidden=!id;render()
+ $('main h2').textContent=id?'編輯提示詞':'新增提示詞';$('#remove').hidden=!id;render()
 }
 const repo='/repos/suki147520/prompt-hub',path=repo+'/contents/prompts.js'
 let auth=''
@@ -44,27 +44,28 @@ $('#login').onsubmit=async e=>{
   if(user.login!=='suki147520'||user.id!==30338471)throw Error('僅限 suki147520 登入。')
   const file=await api(path+'?ref=main')
   const raw=new TextDecoder().decode(Uint8Array.from(atob(file.content),c=>c.charCodeAt(0)))
-  const data=JSON.parse(raw.trim().replace(/^const prompts=/,'').replace(/;$/,''))
+  const {rows:data,categories}=CategoryStore.parse(raw)
   if(!valid(data)||!file.sha)throw Error('提示詞檔案格式錯誤，已停止載入。')
-  rows=data;rev=file.sha;select(rows[0])
+  rows=data;names=categories;rev=file.sha;select(rows[0])
   form.hidden=true;$('#logout').hidden=false;$('main').hidden=false
   msg.textContent='已登入 @suki147520 · 儲存或刪除會直接更新公開儲存庫。'
  }catch(err){auth='';$('#error').textContent=err.message}
  finally{form.inert=false}
 }
-async function save(data,next){
+async function save(data,next,categories=names){
  if(!valid(data)){msg.textContent='請填妥所有欄位，分類不得使用「全部」或「★ 我的收藏」。';return}
- const content=new TextEncoder().encode('const prompts='+JSON.stringify(data,null,2)+';\n')
+ const content=new TextEncoder().encode(CategoryStore.encode(data,categories))
  if(content.length>950000){msg.textContent='資料過大，請縮短文字。';return}
  $('main').inert=true;$('#logout').disabled=true;msg.textContent='正在更新 GitHub…'
  try{
   const result=await api(path,{message:'線上管理後台更新提示詞',branch:'main',sha:rev,content:btoa(Array.from(content,x=>String.fromCharCode(x)).join(''))})
-  rev=result.content.sha;rows=data;dirty=false;$('#search').value=''
+  rev=result.content.sha;rows=data;names=CategoryStore.names(data,categories);dirty=false;$('#search').value=''
   select(rows.find(r=>r[0]===next)||rows[0])
   msg.textContent='已儲存至 GitHub，公開網站將在部署完成後更新。'
  }catch(err){msg.textContent='未確認發布成功。'+err.message}
  finally{$('main').inert=false;$('#logout').disabled=false}
 }
+CategoryStore.mount(()=>({rows,names,dirty,online:true}),(data,groups)=>save(data,id,groups))
 $('#search').oninput=render
 $('#add').onclick=()=>select()
 $('#editor').oninput=()=>dirty=true

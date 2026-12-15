@@ -5,6 +5,16 @@
 
 [hidden]{display:none!important}#login{max-width:550px;margin:6vh auto;padding:clamp(22px,4vw,46px)}#login a{color:#15595b;text-decoration-thickness:2px}#login button{width:100%;background:#af4321}#login small{color:#536562;margin-top:16px}#msg{text-align:center}#list button{white-space:normal}#body{min-height:32vh}#editor{overflow-wrap:anywhere}#login li{margin-bottom:8px}#error{color:#a23415}
 #question{min-height:100px;line-height:1.6}
+
+#openGroups{width:100%;margin:16px 0 8px;background:#fce5c8;color:#17383b}
+#groups{width:min(610px,94vw);background:#fff8ec;color:#17383b;border:0;border-radius:18px;padding:26px;overflow-wrap:anywhere}
+#groups::backdrop{background:#001a20bb}#groups b{font-size:24px}
+#groupList{display:flex;gap:8px;flex-wrap:wrap;max-height:30vh;overflow:auto}
+#groupList button{background:#dce9e7;color:#174447;overflow-wrap:anywhere}
+#groupList [aria-pressed=true],#groupAction{background:#164449;color:white}
+#groups hr{border:0;border-top:1px solid #d5c9b6;margin:20px 0}
+#groups select{display:block;width:100%;font:inherit;padding:10px;margin:8px 0}
+#transfer{margin-top:24px}#deleteGroup{background:#972e21;margin-top:14px}
 </style>
 <header><h1>精鍊 提示詞管理</h1><a href="../" target="_blank" rel="noopener">公開網站 ↗</a><button hidden id="logout">登出</button></header>
 <form id="login" autocomplete="off">
@@ -17,9 +27,17 @@
 <p id="error" role="alert"></p><button>登入管理後台</button>
 <small>請勿輸入帳號密碼。權杖只傳給 GitHub API，重新整理或登出即清除。請勿將權杖貼到聊天或提示詞中。</small></form>
 <p id="msg" role="status"></p>
-<main hidden><aside><header><b id="count"></b><button id="add">＋ 新增</button></header><input type="search" id="search" placeholder="搜尋標題、分類、問題或內文"><div id="list"></div></aside>
+<dialog id="groups" aria-label="分類管理">
+<header><b>分類管理</b><button id="closeGroups">關閉</button></header>
+<p>選取分類可改名或刪除，數字代表提示詞數量。</p>
+<div id="groupList"></div>
+<hr><button id="newGroup">＋ 新建分類</button>
+<p id="groupInfo"></p><label>分類名稱<input id="groupName" placeholder="例如：📚 學習筆記"></label>
+<footer><button id="groupAction">新增分類</button></footer>
+<div id="transfer"><label>刪除時將提示詞移至<select id="moveTo"></select></label></div>
+<button id="deleteGroup">刪除分類</button></dialog><main hidden><aside><header><b id="count"></b><button id="add">＋ 新增</button></header><button id="openGroups">分類管理</button><input type="search" id="search" placeholder="搜尋標題、分類、問題或內文"><div id="list"></div></aside>
 <form id="editor"><h2>編輯提示詞</h2><label>分類<input id="category" list="cats" placeholder="選擇或輸入新分類" required></label><datalist id="cats"></datalist>
 <label>標題<input id="title" required></label><label>問題<textarea id="question" rows="3" placeholder="每行輸入一個問題（選填，發布後公開顯示）"></textarea></label>
 <label>提示詞內容<textarea id="body" required></textarea></label>
 <footer><button>儲存並公開發布</button><button type="button" id="remove">刪除</button></footer></form></main>
-<script src="./manage.js?v=2"></script></html>
+<script src="./categories.js?v=1"></script><script src="./manage.js?v=3"></script></html>
