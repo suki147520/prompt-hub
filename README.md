@@ -1,4 +1,4 @@
-# 拾句 · AI 提示詞庫
+# 千錘百練 · AI 提示詞庫
 
 [公開網站](https://suki147520.github.io/prompt-hub/)
 
