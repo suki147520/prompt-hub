@@ -12,6 +12,7 @@ function render(){
  if(!list.children.length)list.textContent='沒有符合的提示詞'
 }
 function select(r){
+ $('#deleteStatus').textContent=''
  if(dirty&&!confirm('放棄尚未儲存的修改？'))return
  dirty=false;id=r?.[0];fields.forEach((x,i)=>x.value=r?.[i+1]||'')
  $('main h2').textContent=id?'編輯提示詞':'新增提示詞';$('#remove').hidden=!id;render()
@@ -74,8 +75,26 @@ $('#editor').onsubmit=e=>{
  const r=[id||Date.now(),...fields.map(x=>x.value.trim())]
  if(confirm('確認公開發布「'+r[2]+'」？'))save(id?rows.map(x=>x[0]===id?r:x):[r,...rows],r[0])
 }
+const deletion=$('#deletePrompt'),statusBox=$('#deleteStatus')
 $('#remove').onclick=()=>{
- if(confirm('確定從公開網站刪除「'+rows.find(r=>r[0]===id)[2]+'」？'))save(rows.filter(r=>r[0]!==id))
+ const row=rows.find(r=>r[0]===id)
+ if(!row)return
+ statusBox.textContent=''
+ $('#deleteName').textContent=row[2]
+ deletion.showModal()
+}
+$('#cancelDelete').onclick=()=>deletion.close()
+$('#confirmDelete').onclick=async()=>{
+ if(!deletion.open)return
+ const key=id,title=$('#deleteName').textContent
+ deletion.close()
+ statusBox.textContent='正在刪除「'+title+'」…'
+ try{
+  const data=rows.filter(r=>r[0]!==key)
+  await save(data)
+  statusBox.textContent=rows.some(r=>r[0]===key)?msg.textContent:'已刪除「'+title+'」。'+msg.textContent
+ }catch(e){statusBox.textContent='無法確認刪除結果。'+e.message}
+ statusBox.scrollIntoView({block:'nearest'})
 }
 $('#logout').onclick=()=>{
  if(dirty&&!confirm('放棄未儲存的內容並登出？'))return

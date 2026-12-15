@@ -15,6 +15,11 @@
 #groups hr{border:0;border-top:1px solid #d5c9b6;margin:20px 0}
 #groups select{display:block;width:100%;font:inherit;padding:10px;margin:8px 0}
 #transfer{margin-top:24px}#deleteGroup{background:#972e21;margin-top:14px}
+
+#deletePrompt{border:0;border-radius:18px;background:#fff8ec;color:#15363b;padding:26px;width:min(440px,92vw);overflow-wrap:anywhere}
+#deletePrompt::backdrop{background:#03171bd9}
+#confirmDelete{background:#a53323}#deletePrompt footer{justify-content:flex-end}
+#deleteStatus:not(:empty){display:block;background:#f3e6d0;color:#51281d;border-radius:10px;margin-top:12px;padding:12px}
 </style>
 <header><h1>精鍊 提示詞管理</h1><a href="../" target="_blank" rel="noopener">公開網站 ↗</a><button hidden id="logout">登出</button></header>
 <form id="login" autocomplete="off">
@@ -39,5 +44,11 @@
 <form id="editor"><h2>編輯提示詞</h2><label>分類<input id="category" list="cats" placeholder="選擇或輸入新分類" required></label><datalist id="cats"></datalist>
 <label>標題<input id="title" required></label><label>問題<textarea id="question" rows="3" placeholder="每行輸入一個問題（選填，發布後公開顯示）"></textarea></label>
 <label>提示詞內容<textarea id="body" required></textarea></label>
-<footer><button>儲存並公開發布</button><button type="button" id="remove">刪除</button></footer></form></main>
-<script src="./categories.js?v=1"></script><script src="./manage.js?v=3"></script></html>
+<footer><button>儲存並公開發布</button><button type="button" id="remove">刪除</button></footer><output role="status" id="deleteStatus"></output></form></main>
+<dialog id="deletePrompt" aria-labelledby="deleteTitle">
+<h3 id="deleteTitle">確定刪除這組提示詞？</h3>
+<strong id="deleteName"></strong>
+<p>確認後會直接更新 GitHub，公開網站將移除這組提示詞。未儲存的修改也會一併捨棄。</p>
+<footer><button type="button" id="cancelDelete" autofocus>取消</button><button type="button" id="confirmDelete">確認刪除</button></footer>
+</dialog>
+<script src="./categories.js?v=1"></script><script src="./manage.js?v=4"></script></html>

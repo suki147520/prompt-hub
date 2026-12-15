@@ -13,6 +13,11 @@
 #groups hr{border:0;border-top:1px solid #d5c9b6;margin:20px 0}
 #groups select{display:block;width:100%;font:inherit;padding:10px;margin:8px 0}
 #transfer{margin-top:24px}#deleteGroup{background:#972e21;margin-top:14px}
+
+#deletePrompt{border:0;border-radius:18px;background:#fff8ec;color:#15363b;padding:26px;width:min(440px,92vw);overflow-wrap:anywhere}
+#deletePrompt::backdrop{background:#03171bd9}
+#confirmDelete{background:#a53323}#deletePrompt footer{justify-content:flex-end}
+#deleteStatus:not(:empty){display:block;background:#f3e6d0;color:#51281d;border-radius:10px;margin-top:12px;padding:12px}
 </style>
 <header><h1>精鍊 提示詞管理</h1><a href="/index.html" target="_blank">預覽本機首頁 ↗</a><a href="https://suki147520.github.io/prompt-hub/" target="_blank">公開網站 ↗</a><button id="publish" disabled>發布到 GitHub</button></header>
 <p id="msg" role="status">讀取中…</p>
@@ -28,7 +33,13 @@
 <form><h2>編輯提示詞</h2><label>分類<input id="category" list="cats" placeholder="選擇或輸入新分類" required></label><datalist id="cats"></datalist>
 <label>標題<input id="title" required></label><label>問題<textarea id="question" rows="3" placeholder="每行輸入一個問題（選填，發布後公開顯示）"></textarea></label>
 <label>提示詞內容<textarea id="body" required></textarea></label>
-<footer><button>儲存到本機</button><button type="button" id="remove">刪除</button></footer></form></main>
+<footer><button>儲存到本機</button><button type="button" id="remove">刪除</button></footer><output role="status" id="deleteStatus"></output></form></main>
+<dialog id="deletePrompt" aria-labelledby="deleteTitle">
+<h3 id="deleteTitle">確定刪除這組提示詞？</h3>
+<strong id="deleteName"></strong>
+<p>將從本機移除，發布後才會更新公開網站。未儲存的修改也會一併捨棄。</p>
+<footer><button type="button" id="cancelDelete" autofocus>取消</button><button type="button" id="confirmDelete">確認刪除</button></footer>
+</dialog>
 <p>儲存後可預覽。發布會公開所有已儲存的提示詞，請勿填入機密資料。</p>
 <script src="/admin/categories.js"></script>
 <script>
@@ -44,6 +55,7 @@ function render(){
  if(!list.children.length)list.textContent='沒有符合的提示詞'
 }
 function select(r){
+ $('#deleteStatus').textContent=''
  if(dirty&&!confirm('放棄尚未儲存的修改？'))return
  dirty=false;id=r?.[0];fields.forEach((x,i)=>x.value=r?.[i+1]||'')
  $('main h2').textContent=id?'編輯提示詞':'新增提示詞';$('#remove').hidden=!id;render()
@@ -62,7 +74,27 @@ CategoryStore.mount(()=>({rows,names,dirty,online:false}),(data,groups)=>run('sa
 $('#search').oninput=render;$('#add').onclick=()=>select()
 $('form').oninput=()=>dirty=true
 $('form').onsubmit=e=>{e.preventDefault();const r=[id||Date.now(),...fields.map(x=>x.value.trim())];$('#search').value='';run('save',id?rows.map(x=>x[0]===id?r:x):[r,...rows],r[0])}
-$('#remove').onclick=()=>{if(confirm('從本機刪除「'+rows.find(r=>r[0]===id)[2]+'」？發布後公開網站也會移除。'))run('save',rows.filter(r=>r[0]!==id))}
+const deletion=$('#deletePrompt'),statusBox=$('#deleteStatus')
+$('#remove').onclick=()=>{
+ const row=rows.find(r=>r[0]===id)
+ if(!row)return
+ statusBox.textContent=''
+ $('#deleteName').textContent=row[2]
+ deletion.showModal()
+}
+$('#cancelDelete').onclick=()=>deletion.close()
+$('#confirmDelete').onclick=async()=>{
+ if(!deletion.open)return
+ const key=id,title=$('#deleteName').textContent
+ deletion.close()
+ statusBox.textContent='正在刪除「'+title+'」…'
+ try{
+  const data=rows.filter(r=>r[0]!==key)
+  await run('save',data)
+  statusBox.textContent=rows.some(r=>r[0]===key)?msg.textContent:'已刪除「'+title+'」。'+msg.textContent
+ }catch(e){statusBox.textContent='無法確認刪除結果。'+e.message}
+ statusBox.scrollIntoView({block:'nearest'})
+}
 $('#publish').onclick=()=>{if(dirty)return alert('請先儲存修改');if(confirm('將這 '+rows.length+' 組提示詞公開發布到 suki147520/prompt-hub？'))run('publish',null,id)}
 onbeforeunload=e=>{if(dirty){e.preventDefault();e.returnValue=''}}
 run('load')
